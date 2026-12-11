@@ -1,5 +1,6 @@
 {% set name = "compas_occ" %}
-{% set version = "1.5.0" %}
+{% set version = "1.6.0" %}
+{% set python_min = "3.12" %}
 
 package:
   name: {{ name|lower }}
@@ -7,27 +8,30 @@ package:
 
 source:
   url: https://github.com/compas-dev/{{ name }}/archive/v{{ version }}.tar.gz
-  sha256: 72d430d56512ab11d7077eabdc01a69b4e9e2c1962511c2cb02764b0f317aaa6
+  sha256: 8546c7167df2ac0c168625b21610a295a6f216eb536a5884649461e02ccbe8a0
 
 build:
   noarch: python
   number: 0
-  script: {{ PYTHON }} -m pip install . --no-deps --ignore-installed --no-cache-dir -vvv
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --ignore-installed --no-cache-dir -vvv
 
 requirements:
   host:
-    - python {{ python_min }}
+    - python {{ python_min }}.*
     - pip
+    - setuptools >=77
   run:
-    - python >={{ python_min }}
-    - compas
+    - python >={{ python_min }},<3.13
+    - compas >=3.0.0,<4
     - pythonocc-core
 
 test:
   requires:
-    - python {{ python_min }}
+    - python {{ python_min }}.*
   imports:
     - compas_occ
+  commands:
+    - python -c "from compas.geometry import Box, Brep; assert abs(Brep.from_box(Box(1)).volume - 1.0) < 1e-9"
 
 about:
   home: http://github.com/compas-dev/compas_occ
